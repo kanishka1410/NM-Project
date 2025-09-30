@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simple Phone Dialer</title>
+  <style>
+    :root{
+      --bg: #0f1724;
+      --panel: #0b1220;
+      --accent: #3b82f6;
+      --muted: #94a3b8;
+      --glass: rgba(255,255,255,0.04);
+      --pad: 18px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    html,body{
+      height:100%;
+      margin:0;
+      background: linear-gradient(180deg,#071020 0%, #071827 100%);
+      color: #e6eef8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+
+    .dialer {
+      width: 360px;
+      max-width: 96vw;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(2,6,23,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+
+    .screen {
+      background: var(--glass);
+      border-radius: 12px;
+      padding: 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:14px;
+      min-height:56px;
+    }
+
+    .display {
+      font-size: 1.25rem;
+      letter-spacing: 1px;
+      color: #eaf2ff;
+      word-break: break-all;
+      max-width: 100%;
+    }
+
+    .hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .actions {
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+
+    .btn {
+      appearance:none;
+      -webkit-appearance:none;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: transparent;
+      color: var(--muted);
+      cursor:pointer;
+      font-weight:600;
+      transition: all 160ms ease;
+    }
+
+    .btn:focus { outline: 2px solid rgba(59,130,246,0.18); outline-offset: 2px; }
+    .btn:hover { transform: translateY(-2px); color: #fff;}
+
+    .btn.call {
+      background: linear-gradient(90deg, rgba(59,130,246,0.14), rgba(59,130,246,0.08));
+      color: var(--accent);
+      padding: 8px 12px;
+    }
+
+    .pad {
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-gap: 10px;
+    }
+
+    .key {
+      background: rgba(255,255,255,0.03);
+      border-radius: 12px;
+      padding: 18px 12px;
+      text-align:center;
+      cursor:pointer;
+      user-select:none;
+      transition: transform 120ms ease, background 120ms ease;
+      box-shadow: inset 0 -6px 18px rgba(0,0,0,0.35);
+    }
+
+    .key:active, .key:focus { transform: translateY(3px); }
+    .key:hover { background: rgba(255,255,255,0.045); }
+
+    .digit {
+      font-size: 1.4rem;
+      font-weight:700;
+      display:block;
+      color: #e9f2ff;
+    }
+
+    .sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top:6px;
+    }
+
+    .row-bottom { display:none; } /* Hide copy/paste row */
+
+    .wide { flex:1; }
+
+    /* small screens tweak */
+    @media (max-width:380px){
+      .display{ font-size:1.05rem; }
+      .key{ padding:14px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="dialer" role="application" aria-label="Phone dialer">
+    <div class="screen" aria-hidden="false">
+      <div aria-live="polite" class="display" id="display" tabindex="0"> </div>
+      <div class="actions" aria-hidden="true">
+        <button class="btn" id="clearBtn" title="Clear" aria-label="Clear number">Clear</button>
+        <button class="btn" id="backBtn" title="Backspace" aria-label="Delete last digit">⌫</button>
+        <button class="btn call" id="callBtn" title="Call" aria-label="Call">Call</button>
+      </div>
+    </div>
+
+    <div class="pad" role="group" aria-label="Dial pad">
+      <!-- row 1 -->
+      <button class="key" data-digit="1"><span class="digit">1</span><span class="sub"> </span></button>
+      <button class="key" data-digit="2"><span class="digit">2</span><span class="sub">ABC</span></button>
+      <button class="key" data-digit="3"><span class="digit">3</span><span class="sub">DEF</span></button>
+
+      <!-- row 2 -->
+      <button class="key" data-digit="4"><span class="digit">4</span><span class="sub">GHI</span></button>
+      <button class="key" data-digit="5"><span class="digit">5</span><span class="sub">JKL</span></button>
+      <button class="key" data-digit="6"><span class="digit">6</span><span class="sub">MNO</span></button>
+
+      <!-- row 3 -->
+      <button class="key" data-digit="7"><span class="digit">7</span><span class="sub">PQRS</span></button>
+      <button class="key" data-digit="8"><span class="digit">8</span><span class="sub">TUV</span></button>
+      <button class="key" data-digit="9"><span class="digit">9</span><span class="sub">WXYZ</span></button>
+
+      <!-- row 4 -->
+      <button class="key" data-digit="*"><span class="digit">*</span><span class="sub"> </span></button>
+      <button class="key" data-digit="0"><span class="digit">0</span><span class="sub">+</span></button>
+      <button class="key" data-digit="#"><span class="digit">#</span><span class="sub"> </span></button>
+    </div>
+  </main>
+
+  <script>
+    (function(){
+      const displayEl = document.getElementById('display');
+      const keys = document.querySelectorAll('.key');
+      const backBtn = document.getElementById('backBtn');
+      const clearBtn = document.getElementById('clearBtn');
+      const callBtn = document.getElementById('callBtn');
+
+      // default number starts with +91
+      let number = '+91';
+
+      function updateDisplay(){
+        displayEl.textContent = number || '\u00A0';
+        displayEl.setAttribute('aria-label', number ? 'Number: ' + number : 'No number entered');
+      }
+
+      function appendDigit(d){
+        if(number.length >= 24) return;
+        number += d;
+        updateDisplay();
+      }
+
+      function backspace(){
+        if(!number) return;
+        number = number.slice(0, -1);
+        updateDisplay();
+      }
+
+      function clearAll(){
+        number = '+91'; // reset to default +91
+        updateDisplay();
+      }
+
+      function callNumber(){
+        if(!number || number === '+91') {
+          alert('Please enter a number to call.');
+          return;
+        }
+        const ok = confirm('Call ' + number + '?');
+        if(ok) alert('Calling ' + number + '… (demo)');
+      }
+
+      keys.forEach(k => {
+        k.addEventListener('click', () => {
+          appendDigit(k.getAttribute('data-digit'));
+          displayEl.focus({preventScroll: true});
+        });
+        k.addEventListener('keydown', (e) => {
+          if(e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            k.click();
+          }
+        });
+      });
+
+      backBtn.addEventListener('click', backspace);
+      clearBtn.addEventListener('click', clearAll);
+      callBtn.addEventListener('click', callNumber);
+
+      // keyboard support
+      window.addEventListener('keydown', (e) => {
+        const active = document.activeElement;
+        if(active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) return;
+
+        if(/^[0-9*#]$/.test(e.key)) {
+          appendDigit(e.key);
+          e.preventDefault();
+        } else if(e.key === 'Backspace') {
+          backspace();
+          e.preventDefault();
+        } else if(e.key === 'Enter') {
+          callNumber();
+          e.preventDefault();
+        }
+      });
+
+      updateDisplay();
+    })();
+  </script>
+</body>
+</html>
